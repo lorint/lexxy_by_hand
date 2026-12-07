@@ -1,0 +1,31 @@
+<% content_for :head do %>
+<%# Lexxy's stylesheet. Pin a stable version instead of @latest for real use. %>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@37signals/lexxy@1.0/dist/stylesheets/lexxy.css">
+<style>
+  .post-summary { border-bottom: 1px solid #ddd; padding: .5rem 0; }
+</style>
+<% end %>
+
+<%= form_with model: post do |form| %>
+  <% if post.errors.any? %>
+    <ul class="errors">
+      <% post.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :title %>
+    <%= form.text_field :title %>
+  </div>
+
+  <div class="field">
+    <%= form.label :body, for: "post_body" %>
+    <%= lexxy_rich_textarea_tag "post[body]", post.body, id: "post_body", placeholder: "Write something…" %>
+  </div>
+
+  <div class="field">
+    <%= form.submit class: "button" %>
+  </div>
+<% end %>
