@@ -1,0 +1,8 @@
+<figure class="attachment attachment--<%= blob.image? ? "preview" : "file" %>">
+  <% if blob.image? %>
+    <%= image_tag url_for(blob) %>
+  <% end %>
+  <figcaption class="attachment__caption">
+    <%= blob.filename %> <span class="attachment__size">(<%= number_to_human_size blob.byte_size %>)</span>
+  </figcaption>
+</figure>
