@@ -13,3 +13,14 @@
  *= require_tree .
  *= require_self
  */
+
+body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 0; color: #222; }
+main { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+.page-header { display: flex; justify-content: space-between; align-items: center; }
+.button, input[type=submit] { background: #2b5fd9; color: #fff; padding: .45rem .9rem; border: 0; border-radius: 6px; text-decoration: none; cursor: pointer; font-size: 1rem; }
+.link-button { background: none; border: 0; color: #2b5fd9; cursor: pointer; padding: 0; font: inherit; text-decoration: underline; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.field input[type=text] { width: 100%; box-sizing: border-box; padding: .5rem; font-size: 1rem; }
+.notice { background: #e6f4ea; padding: .5rem .75rem; border-radius: 6px; }
+.errors { background: #fdecea; padding: .5rem 1.5rem; border-radius: 6px; }
