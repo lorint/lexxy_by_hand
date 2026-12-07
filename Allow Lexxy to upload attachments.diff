@@ -1,0 +1,65 @@
+diff --git a/app/assets/stylesheets/application.css b/app/assets/stylesheets/application.css
+index debaf9d..95a510b 100644
+--- a/app/assets/stylesheets/application.css
++++ b/app/assets/stylesheets/application.css
+@@ -24,3 +24,9 @@ main { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+ .field input[type=text] { width: 100%; box-sizing: border-box; padding: .5rem; font-size: 1rem; }
+ .notice { background: #e6f4ea; padding: .5rem .75rem; border-radius: 6px; }
+ .errors { background: #fdecea; padding: .5rem 1.5rem; border-radius: 6px; }
++
++/* media in rendered posts */
++.lexxy-content img, .lexxy-content video { max-width: 100%; height: auto; }
++.lexxy-content audio { width: 100%; }
++.attachment { margin: 1rem 0; }
++.attachment__caption { font-size: .85rem; color: #666; }
+diff --git a/app/views/active_storage/blobs/_blob.html.erb b/app/views/active_storage/blobs/_blob.html.erb
+index e0d9cff..33ee62f 100644
+--- a/app/views/active_storage/blobs/_blob.html.erb
++++ b/app/views/active_storage/blobs/_blob.html.erb
+@@ -1,8 +1,20 @@
+-<figure class="attachment attachment--<%= blob.image? ? "preview" : "file" %>">
++<figure class="attachment attachment--<%= blob.image? ? "preview" : "file" %> attachment--<%= blob.filename.extension %>">
+   <% if blob.image? %>
+-    <%= image_tag url_for(blob) %>
++    <%= image_tag url_for(blob), alt: blob.filename.to_s %>
++  <% elsif blob.video? %>
++    <%= video_tag url_for(blob), controls: true, preload: "metadata" %>
++  <% elsif blob.audio? %>
++    <%= audio_tag url_for(blob), controls: true, preload: "metadata" %>
++  <% else %>
++    <%= link_to blob.filename.to_s, rails_blob_path(blob, disposition: "attachment"), class: "attachment__download" %>
+   <% end %>
++
+   <figcaption class="attachment__caption">
+-    <%= blob.filename %> <span class="attachment__size">(<%= number_to_human_size blob.byte_size %>)</span>
++    <% if caption = blob.try(:caption) %>
++      <%= caption %>
++    <% else %>
++      <span class="attachment__name"><%= blob.filename %></span>
++      <span class="attachment__size"><%= number_to_human_size blob.byte_size %></span>
++    <% end %>
+   </figcaption>
+ </figure>
+diff --git a/config/importmap.rb b/config/importmap.rb
+index 3f29946..18fccd5 100644
+--- a/config/importmap.rb
++++ b/config/importmap.rb
+@@ -9,3 +9,5 @@ pin_all_from "app/javascript/controllers", under: "controllers"
+ # Lexxy JS package (the gem needs Rails >= 8.0.2, so we use the JS only).
+ # Consider pinning an exact version instead of @latest.
+ pin "lexxy", to: "https://esm.sh/@37signals/lexxy@latest"
++# Allow Lexxy to upload attachments through Active Storage's Direct Upload protocol.
++pin "@rails/activestorage", to: "activestorage.esm.js"
+diff --git a/config/initializers/action_text_media.rb b/config/initializers/action_text_media.rb
+new file mode 100644
+index 0000000..f3972f7
+--- /dev/null
++++ b/config/initializers/action_text_media.rb
+@@ -0,0 +1,7 @@
++Rails.application.config.after_initialize do
++  # ActionText::ContentHelper.allowed_tags =
++  #   (ActionText::ContentHelper.allowed_tags + %w[video audio source]).uniq
++
++  # ActionText::ContentHelper.allowed_attributes =
++  #   (ActionText::ContentHelper.allowed_attributes + %w[controls preload poster type]).uniq
++end

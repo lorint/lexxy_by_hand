@@ -1,0 +1,237 @@
+diff --git a/app/controllers/posts_controller.rb b/app/controllers/posts_controller.rb
+new file mode 100644
+index 0000000..b63818c
+--- /dev/null
++++ b/app/controllers/posts_controller.rb
+@@ -0,0 +1,50 @@
++class PostsController < ApplicationController
++  before_action :set_post, only: %i[show edit update destroy]
++
++  def index
++    @posts = Post.with_rich_text_body.order(created_at: :desc)
++  end
++
++  def show
++  end
++
++  def new
++    @post = Post.new
++  end
++
++  def edit
++  end
++
++  def create
++    @post = Post.new(post_params)
++
++    if @post.save
++      redirect_to @post, notice: "Post created."
++    else
++      render :new, status: :unprocessable_entity
++    end
++  end
++
++  def update
++    if @post.update(post_params)
++      redirect_to @post, notice: "Post updated."
++    else
++      render :edit, status: :unprocessable_entity
++    end
++  end
++
++  def destroy
++    @post.destroy
++    redirect_to posts_path, notice: "Post deleted.", status: :see_other
++  end
++
++  private
++
++  def set_post
++    @post = Post.find(params[:id])
++  end
++
++  def post_params
++    params.require(:post).permit(:title, :body)
++  end
++end
+diff --git a/app/models/post.rb b/app/models/post.rb
+new file mode 100644
+index 0000000..2dbad74
+--- /dev/null
++++ b/app/models/post.rb
+@@ -0,0 +1,5 @@
++class Post < ApplicationRecord
++  has_rich_text :body
++
++  validates :title, presence: true
++end
+diff --git a/app/views/posts/_form.html.erb b/app/views/posts/_form.html.erb
+new file mode 100644
+index 0000000..32f99bf
+--- /dev/null
++++ b/app/views/posts/_form.html.erb
+@@ -0,0 +1,31 @@
++<% content_for :head do %>
++<%# Lexxy's stylesheet. Pin a stable version instead of @latest for real use. %>
++<link rel="stylesheet" href="https://unpkg.com/@37signals/lexxy@latest/dist/stylesheets/lexxy.css">
++<style>
++  .post-summary { border-bottom: 1px solid #ddd; padding: .5rem 0; }
++</style>
++<% end %>
++
++<%= form_with model: post do |form| %>
++  <% if post.errors.any? %>
++    <ul class="errors">
++      <% post.errors.full_messages.each do |message| %>
++        <li><%= message %></li>
++      <% end %>
++    </ul>
++  <% end %>
++
++  <div class="field">
++    <%= form.label :title %>
++    <%= form.text_field :title %>
++  </div>
++
++  <div class="field">
++    <%= form.label :body, for: "post_body" %>
++    <%= lexxy_editor_tag "post[body]", post.body, id: "post_body", placeholder: "Write something…" %>
++  </div>
++
++  <div class="field">
++    <%= form.submit class: "button" %>
++  </div>
++<% end %>
+diff --git a/app/views/posts/edit.html.erb b/app/views/posts/edit.html.erb
+new file mode 100644
+index 0000000..ffcd55e
+--- /dev/null
++++ b/app/views/posts/edit.html.erb
+@@ -0,0 +1,3 @@
++<h1>Edit post</h1>
++<%= render "form", post: @post %>
++<p><%= link_to "Back", post_path(@post) %></p>
+diff --git a/app/views/posts/index.html.erb b/app/views/posts/index.html.erb
+new file mode 100644
+index 0000000..9ab3e94
+--- /dev/null
++++ b/app/views/posts/index.html.erb
+@@ -0,0 +1,19 @@
++<% if notice %>
++  <p class="notice"><%= notice %></p>
++<% end %>
++
++<div class="page-header">
++  <h1>Posts</h1>
++  <%= link_to "New post", new_post_path, class: "button" %>
++</div>
++
++<% if @posts.empty? %>
++  <p>No posts yet.</p>
++<% end %>
++
++<% @posts.each do |post| %>
++  <article class="post-summary">
++    <h2><%= link_to post.title, post %></h2>
++    <p><%= truncate(post.body.to_plain_text, length: 160) %></p>
++  </article>
++<% end %>
+diff --git a/app/views/posts/new.html.erb b/app/views/posts/new.html.erb
+new file mode 100644
+index 0000000..94a7f3e
+--- /dev/null
++++ b/app/views/posts/new.html.erb
+@@ -0,0 +1,3 @@
++<h1>New post</h1>
++<%= render "form", post: @post %>
++<p><%= link_to "Back", posts_path %></p>
+diff --git a/app/views/posts/show.html.erb b/app/views/posts/show.html.erb
+new file mode 100644
+index 0000000..66b5225
+--- /dev/null
++++ b/app/views/posts/show.html.erb
+@@ -0,0 +1,12 @@
++<article>
++  <h1><%= @post.title %></h1>
++
++  <%= @post.body %>
++</article>
++
++<p class="actions">
++  <%= link_to "Edit", edit_post_path(@post) %> ·
++  <%= link_to "Back", posts_path %> ·
++  <%= button_to "Delete", @post, method: :delete, class: "link-button",
++        form: { data: { turbo_confirm: "Delete this post?" }, style: "display:inline" } %>
++</p>
+diff --git a/config/routes.rb b/config/routes.rb
+index 33c9639..0801adf 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -10,5 +10,7 @@ Rails.application.routes.draw do
+   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+ 
+   # Defines the root path route ("/")
+-  # root "posts#index"
++  root "posts#index"
++
++  resources :posts
+ end
+diff --git a/db/migrate/20261207063501_create_posts.rb b/db/migrate/20261207063501_create_posts.rb
+new file mode 100644
+index 0000000..2576eb6
+--- /dev/null
++++ b/db/migrate/20261207063501_create_posts.rb
+@@ -0,0 +1,9 @@
++class CreatePosts < ActiveRecord::Migration[7.2]
++  def change
++    create_table :posts do |t|
++      t.string :title
++
++      t.timestamps
++    end
++  end
++end
+diff --git a/db/schema.rb b/db/schema.rb
+new file mode 100644
+index 0000000..e32ab1d
+--- /dev/null
++++ b/db/schema.rb
+@@ -0,0 +1,22 @@
++# This file is auto-generated from the current state of the database. Instead
++# of editing this file, please use the migrations feature of Active Record to
++# incrementally modify your database, and then regenerate this schema definition.
++#
++# This file is the source Rails uses to define your schema when running `bin/rails
++# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
++# be faster and is potentially less error prone than running all of your
++# migrations from scratch. Old migrations may fail to apply correctly if those
++# migrations use external dependencies or application code.
++#
++# It's strongly recommended that you check this file into your version control system.
++
++ActiveRecord::Schema[7.2].define(version: 2026_12_07_063501) do
++  # These are extensions that must be enabled in order to support this database
++  enable_extension "plpgsql"
++
++  create_table "posts", force: :cascade do |t|
++    t.string "title"
++    t.datetime "created_at", null: false
++    t.datetime "updated_at", null: false
++  end
++end
+diff --git a/db/seeds.rb b/db/seeds.rb
+index 4fbd6ed..d4b3338 100644
+--- a/db/seeds.rb
++++ b/db/seeds.rb
+@@ -7,3 +7,11 @@
+ #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
+ #     MovieGenre.find_or_create_by!(name: genre_name)
+ #   end
++
++Post.find_or_create_by!(title: "Hello, Lexxy") do |post|
++  post.body = <<~HTML
++    <h3>Rich text with Lexxy</h3>
++    <p>This post is stored with <strong>Action Text</strong> and edited with <em>Lexxy</em>.</p>
++    <ul><li>Real paragraphs</li><li>Markdown shortcuts</li><li>Code blocks</li></ul>
++  HTML
++end

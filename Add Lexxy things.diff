@@ -1,0 +1,45 @@
+diff --git a/app/helpers/lexxy_helper.rb b/app/helpers/lexxy_helper.rb
+new file mode 100644
+index 0000000..c853331
+--- /dev/null
++++ b/app/helpers/lexxy_helper.rb
+@@ -0,0 +1,17 @@
++module LexxyHelper
++  # Renders a <lexxy-editor> element. It takes `name` and `value` attributes
++  # and submits the HTML as a normal form field, which Action Text accepts.
++  def lexxy_editor_tag(name, rich_text = nil, **options)
++    value = rich_text.respond_to?(:body) ? rich_text.body&.to_html : rich_text
++
++    options[:name] ||= name
++    options[:value] ||= value.to_s
++    options[:class] ||= "lexxy-content"
++    options[:data] = {
++      direct_upload_url: rails_direct_uploads_url,
++      blob_url_template: rails_service_blob_url(":signed_id", ":filename")
++    }.merge(options[:data] || {})
++
++    content_tag("lexxy-editor", "", options)
++  end
++end
+diff --git a/app/javascript/application.js b/app/javascript/application.js
+index 0d7b494..0dd8d30 100644
+--- a/app/javascript/application.js
++++ b/app/javascript/application.js
+@@ -1,3 +1,5 @@
+ // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
+ import "@hotwired/turbo-rails"
+ import "controllers"
++
++import "lexxy"
+diff --git a/config/importmap.rb b/config/importmap.rb
+index 909dfc5..3f29946 100644
+--- a/config/importmap.rb
++++ b/config/importmap.rb
+@@ -5,3 +5,7 @@ pin "@hotwired/turbo-rails", to: "turbo.min.js"
+ pin "@hotwired/stimulus", to: "stimulus.min.js"
+ pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
+ pin_all_from "app/javascript/controllers", under: "controllers"
++
++# Lexxy JS package (the gem needs Rails >= 8.0.2, so we use the JS only).
++# Consider pinning an exact version instead of @latest.
++pin "lexxy", to: "https://esm.sh/@37signals/lexxy@latest"
