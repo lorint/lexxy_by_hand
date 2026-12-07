@@ -1,8 +1,20 @@
-<figure class="attachment attachment--<%= blob.image? ? "preview" : "file" %>">
+<figure class="attachment attachment--<%= blob.image? ? "preview" : "file" %> attachment--<%= blob.filename.extension %>">
   <% if blob.image? %>
-    <%= image_tag url_for(blob) %>
+    <%= image_tag url_for(blob), alt: blob.filename.to_s %>
+  <% elsif blob.video? %>
+    <%= video_tag url_for(blob), controls: true, preload: "metadata" %>
+  <% elsif blob.audio? %>
+    <%= audio_tag url_for(blob), controls: true, preload: "metadata" %>
+  <% else %>
+    <%= link_to blob.filename.to_s, rails_blob_path(blob, disposition: "attachment"), class: "attachment__download" %>
   <% end %>
+
   <figcaption class="attachment__caption">
-    <%= blob.filename %> <span class="attachment__size">(<%= number_to_human_size blob.byte_size %>)</span>
+    <% if caption = blob.try(:caption) %>
+      <%= caption %>
+    <% else %>
+      <span class="attachment__name"><%= blob.filename %></span>
+      <span class="attachment__size"><%= number_to_human_size blob.byte_size %></span>
+    <% end %>
   </figcaption>
 </figure>

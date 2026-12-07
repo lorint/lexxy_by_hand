@@ -24,3 +24,9 @@ main { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
 .field input[type=text] { width: 100%; box-sizing: border-box; padding: .5rem; font-size: 1rem; }
 .notice { background: #e6f4ea; padding: .5rem .75rem; border-radius: 6px; }
 .errors { background: #fdecea; padding: .5rem 1.5rem; border-radius: 6px; }
+
+/* media in rendered posts */
+.lexxy-content img, .lexxy-content video { max-width: 100%; height: auto; }
+.lexxy-content audio { width: 100%; }
+.attachment { margin: 1rem 0; }
+.attachment__caption { font-size: .85rem; color: #666; }
